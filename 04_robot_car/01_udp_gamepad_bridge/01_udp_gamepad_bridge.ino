@@ -1,6 +1,10 @@
 #include <ESP8266WiFi.h>
 #include <WiFiUdp.h>
 #include <ArduinoJson.h>
+#include "MotorController.h"
+
+// Mock the hardware! We are routing Left Forward power into the built-in LED since we lack motors!
+MotorController robotDrive(LED_BUILTIN, 255, 255, 255);
 
 // WiFi credentials (UPDATE THESE fields to your home wifi or test network)
 // WiFi credentials for home network
@@ -40,6 +44,9 @@ void setup() {
 
   Udp.begin(localUdpPort);
   Serial.printf("Now listening at IP %s, UDP port %d\n", WiFi.localIP().toString().c_str(), localUdpPort);
+
+  // Initialize the Motor Abstraction
+  robotDrive.begin();
 }
 
 void loop() {
@@ -69,11 +76,12 @@ void loop() {
 
     Serial.printf("Received Control -> X: %4d | Y: %4d | Button A: %d\n", x, y, btn_a);
 
-    // Simple Action: If Button A is pressed, turn ON the built-in LED
-    if (btn_a == 1) {
-      digitalWrite(LED_BUILTIN, LOW); // Turn ON (active low)
-    } else {
-      digitalWrite(LED_BUILTIN, HIGH); // Turn OFF
-    }
+    // Convert -100 to 100 integer ranges into -1.0 to 1.0 floats
+    float steering = x / 100.0;
+    float throttle = y / 100.0;
+
+    // The Differential Drive Math will generate PWM (0-1023) and write it to LED_BUILTIN automatically!
+    robotDrive.differentialDrive(throttle, steering);
+    
   }
 }
