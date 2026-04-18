@@ -6,10 +6,9 @@
 // Mock the hardware! We are routing Left Forward power into the built-in LED since we lack motors!
 MotorController robotDrive(LED_BUILTIN, 255, 255, 255);
 
-// WiFi credentials (UPDATE THESE fields to your home wifi or test network)
-// WiFi credentials for home network
-const char* ssid = "bansal home";
-const char* password = "timepass";
+// Set up the Drone as its own Router! (Fastest Latency)
+const char* ssid = "DRONE_NETWORK";
+const char* password = "password123";
 
 // UDP variables
 WiFiUDP Udp;
@@ -21,27 +20,17 @@ void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   digitalWrite(LED_BUILTIN, HIGH); // Turn OFF by default (NodeMCU LED is active low)
 
-  Serial.println();
-  Serial.print("Connecting to WiFi: ");
-  Serial.println(ssid);
+  Serial.println("\n\nConfiguring Drone Access Point...");
+  
+  // Broadcast our own Drone Wi-Fi! No router needed!
+  WiFi.softAP(ssid, password);
 
-  WiFi.begin(ssid, password);
+  Serial.println("Drone AP Started.");
+  Serial.print("Drone Engine IP is ALWAYS: ");
+  Serial.println(WiFi.softAPIP());
 
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-
-  Serial.println("\nWiFi connected");
   Udp.begin(localUdpPort);
-  Serial.printf("Now listening at IP %s, UDP port %d\n", WiFi.localIP().toString().c_str(), localUdpPort);
-
-  // Broadcast our IP address to the whole Wi-Fi network so Python can find us!
-  // We blast it on Port 4211 for auto-discovery.
-  Udp.beginPacket(IPAddress(255, 255, 255, 255), 4211);
-  Udp.write("ESP8266_CORE:");
-  Udp.print(WiFi.localIP());
-  Udp.endPacket();
+  Serial.printf("Listening on Port %d\n", localUdpPort);
 
   // Initialize the Motor Abstraction
   robotDrive.begin();
