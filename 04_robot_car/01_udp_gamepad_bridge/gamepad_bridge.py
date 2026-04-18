@@ -4,8 +4,8 @@ import time
 import json
 import sys
 
-# ESP8266 Configuration (Replace with actual ESP IP printed in Serial Monitor later)
-UDP_IP = "192.168.1.100"  # To be set after ESP connects to WiFi
+# ESP8266 Configuration (Static IP generated for bansal home subnet)
+UDP_IP = "192.168.29.200"
 UDP_PORT = 4210
 
 print("Initializing UDP socket...")

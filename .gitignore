@@ -17,3 +17,4 @@
 *.dylib
 build/
 bin/
+.venv

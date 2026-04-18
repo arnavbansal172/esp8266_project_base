@@ -21,6 +21,12 @@ void setup() {
   Serial.print("Connecting to WiFi: ");
   Serial.println(ssid);
 
+  // Static IP Configuration (Bypassing Serial Monitor requirement!)
+  IPAddress local_IP(192, 168, 29, 200);
+  IPAddress gateway(192, 168, 29, 1);
+  IPAddress subnet(255, 255, 255, 0);
+  WiFi.config(local_IP, gateway, subnet);
+
   WiFi.begin(ssid, password);
 
   while (WiFi.status() != WL_CONNECTED) {
