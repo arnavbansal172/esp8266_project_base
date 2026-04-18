@@ -35,4 +35,18 @@ In this lesson, we dive into:
 3.  **C Pointers (`*` and `&`)**: We intercept the hardware UART buffer and pass the *memory address* (`&`) of our state struct to a computing function, which alters the data directly in RAM (`*`).
 
 ### Results & Testing Log
-* **[Pending]** Testing Serial Logic program.
+* **[Testing]** Entered integer into serial monitor. **Result: PASSED.** ESP8266 correctly processed input and calculated square mathematically over RAM pointer!
+
+---
+
+## Lesson 3: Raw TCP Web Server (03_raw_tcp_server)
+The final step to mastering the foundation of the ESP8266 before moving to toys. A "Web Page" is not magic—it's simply a TCP network socket transmitting perfectly formatted ASCII text according to the HTTP protocol.
+
+### What is happening in C?
+1.  **Sockets**: We open a `WiFiServer` listening on Port 80.
+2.  **Buffers**: The browser connects and sends a `GET / HTTP/1.1` request. We store this in a String buffer.
+3.  **HTTP Headers**: We manually string together the `HTTP/1.1 200 OK\r\n\r\n` header so the browser understands it's success.
+4.  **Payload**: We append HTML and write it out over the socket.
+
+### Results & Testing Log
+* **[Pending]** Testing connection from laptop browser to ESP8266 IP address.
