@@ -18,5 +18,7 @@ If we "Shift Left" by 2 (`1 << 2`), it becomes `00000100`.
 So, the raw C code to turn on the LED without libraries is:
 `GPOC = (1 << 2);` // Sends electricity to Pin 2! (Note: ESP-12E built-in LED is Active Low, so clearing it turns it ON!)
 
-### Results Log
-* [Pending] Testing Bitwise Blink on hardware.
+### Results & Testing Log
+* **[Test 1]** Bitwise Blink on GPIO 2. **Result: FAILED**. The blue light did not flash for the user.
+* **[Troubleshooting Hypothesis]** Different manufacturers of the "NodeMCU v3" wire their LEDs differently. Some use GPIO 2 (The metallic ESP-12E antenna LED), but many clones use **GPIO 16** (The CH340 USB chip LED). GPIO 16 is a special Real-Time-Clock (RTC) pin and **cannot** be controlled by the standard `GPOS` / `GPOC` registers! 
+* **[Test 1.1]** Modifying the code to use the compiler's dynamic `LED_BUILTIN` definition, and using a mixture of standard `digitalWrite` (as a fallback) and bitwise logging to identify exactly which pin we have.
