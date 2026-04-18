@@ -4,11 +4,27 @@ import time
 import json
 import sys
 
-# ESP8266 Configuration (Static IP generated for bansal home subnet)
-UDP_IP = "192.168.29.200"
 UDP_PORT = 4210
 
-print("Initializing UDP socket...")
+print("Scanning Wi-Fi Network to auto-discover the Drone...")
+discovery_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+discovery_sock.bind(("0.0.0.0", 4211)) # Bind to the broadcast discovery port
+discovery_sock.settimeout(30.0) # Wait up to 30 seconds for the ESP to boot and broadcast
+
+UDP_IP = ""
+try:
+    data, addr = discovery_sock.recvfrom(1024)
+    message = data.decode('utf-8')
+    if "ESP8266_CORE:" in message:
+        UDP_IP = message.split(":")[1]
+        print(f"SUCCESS! Auto-Discovered Drone at IP: {UDP_IP}")
+except socket.timeout:
+    print("FATAL ERROR: Did not detect Drone on Wi-Fi within 30 seconds. Restart your ESP8266!")
+    sys.exit(1)
+finally:
+    discovery_sock.close()
+
+print("Initializing UDP Flight socket...")
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
 print("Initializing Pygame Joystick Module...")
@@ -52,6 +68,10 @@ try:
             "y": axis_y,
             "btn_a": btn_a
         }
+        
+        # Give the user visual feedback in the terminal!
+        sys.stdout.write(f"\rSending to {UDP_IP} -> X: {axis_x:4} | Y: {axis_y:4} | Button A: {btn_a}")
+        sys.stdout.flush()
         
         # Send approx 20 times a second
         transmit_state(state)

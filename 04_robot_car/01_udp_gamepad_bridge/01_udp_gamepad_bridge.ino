@@ -25,12 +25,6 @@ void setup() {
   Serial.print("Connecting to WiFi: ");
   Serial.println(ssid);
 
-  // Static IP Configuration (Bypassing Serial Monitor requirement!)
-  IPAddress local_IP(192, 168, 29, 200);
-  IPAddress gateway(192, 168, 29, 1);
-  IPAddress subnet(255, 255, 255, 0);
-  WiFi.config(local_IP, gateway, subnet);
-
   WiFi.begin(ssid, password);
 
   while (WiFi.status() != WL_CONNECTED) {
@@ -39,11 +33,15 @@ void setup() {
   }
 
   Serial.println("\nWiFi connected");
-  Serial.print("ESP8266 IP address: ");
-  Serial.println(WiFi.localIP()); // Look at this IP and copy it to gamepad_bridge.py UDP_IP!!
-
   Udp.begin(localUdpPort);
   Serial.printf("Now listening at IP %s, UDP port %d\n", WiFi.localIP().toString().c_str(), localUdpPort);
+
+  // Broadcast our IP address to the whole Wi-Fi network so Python can find us!
+  // We blast it on Port 4211 for auto-discovery.
+  Udp.beginPacket(IPAddress(255, 255, 255, 255), 4211);
+  Udp.write("ESP8266_CORE:");
+  Udp.print(WiFi.localIP());
+  Udp.endPacket();
 
   // Initialize the Motor Abstraction
   robotDrive.begin();
