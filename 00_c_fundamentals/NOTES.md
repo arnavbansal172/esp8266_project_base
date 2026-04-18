@@ -21,4 +21,18 @@ So, the raw C code to turn on the LED without libraries is:
 ### Results & Testing Log
 * **[Test 1]** Bitwise Blink on GPIO 2. **Result: FAILED**. The blue light did not flash for the user.
 * **[Troubleshooting Hypothesis]** Different manufacturers of the "NodeMCU v3" wire their LEDs differently. Some use GPIO 2 (The metallic ESP-12E antenna LED), but many clones use **GPIO 16** (The CH340 USB chip LED). GPIO 16 is a special Real-Time-Clock (RTC) pin and **cannot** be controlled by the standard `GPOS` / `GPOC` registers! 
-* **[Test 1.1]** Modifying the code to use the compiler's dynamic `LED_BUILTIN` definition, and using a mixture of standard `digitalWrite` (as a fallback) and bitwise logging to identify exactly which pin we have.
+* **[Test 1.1]** Modifying the code to use the compiler's dynamic `LED_BUILTIN` definition, and using a mixture of standard `digitalWrite` (as a fallback) and bitwise logging to identify exactly which pin we have. **Result: PASSED.**
+
+---
+
+## Lesson 2: Running a Generic C Program (02_serial_logic)
+We have proven that we can blink an LED. Next, we need to prove that the ESP8266 is not just a flashing toy—it is a 32-bit computer capable of running generic C tasks.
+
+### What is happening in C?
+In this lesson, we dive into:
+1.  **C Structs (`typedef struct`)**: We define custom memory wrappers to pack data neatly. This is heavily used in networking (like packing our 2.4GHz Gamepad data later on!).
+2.  **Hardware UART (Universal Asynchronous Receiver-Transmitter)**: When you type into the Serial Monitor and hit enter, the laptop sends those ASCII characters over the USB cable. The ESP8266's hardware UART catches them byte-by-byte.
+3.  **C Pointers (`*` and `&`)**: We intercept the hardware UART buffer and pass the *memory address* (`&`) of our state struct to a computing function, which alters the data directly in RAM (`*`).
+
+### Results & Testing Log
+* **[Pending]** Testing Serial Logic program.
