@@ -3,8 +3,9 @@
 #include <ArduinoJson.h>
 
 // WiFi credentials (UPDATE THESE fields to your home wifi or test network)
-const char* ssid = "YOUR_WIFI_SSID";
-const char* password = "YOUR_WIFI_PASSWORD";
+// WiFi credentials for home network
+const char* ssid = "bansal home";
+const char* password = "timepass";
 
 // UDP variables
 WiFiUDP Udp;
